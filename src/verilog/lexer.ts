@@ -52,8 +52,19 @@ function parseSizedLiteral(raw: string, line: number, column: number): { numValu
   const baseCh = m[3].toLowerCase();
   const digits = m[4].replace(/_/g, "");
   const radix = baseCh === "b" ? 2 : baseCh === "o" ? 8 : baseCh === "d" ? 10 : 16;
+  const digitRe =
+    baseCh === "b"
+      ? /^[01]+$/
+      : baseCh === "o"
+        ? /^[0-7]+$/
+        : baseCh === "d"
+          ? /^[0-9]+$/
+          : /^[0-9a-fA-F]+$/;
+  if (!digitRe.test(digits)) {
+    throw new VerilogError(`Invalid base-${radix} digits in '${raw}'`, line, column);
+  }
   const parsed = parseInt(digits, radix);
-  if (Number.isNaN(parsed)) {
+  if (!Number.isFinite(parsed) || Number.isNaN(parsed)) {
     throw new VerilogError(`Cannot parse digits in '${raw}'`, line, column);
   }
   const bitWidth = widthStr ? Math.min(32, Math.max(1, parseInt(widthStr, 10))) : 32;

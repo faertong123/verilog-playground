@@ -17,9 +17,22 @@ import {
 class Parser {
   private tokens: Token[];
   private pos = 0;
+  private depth = 0;
+  private readonly maxDepth = 64;
   private signals = new Map<string, SignalDecl>();
   private params = new Map<string, ParameterDecl>();
   private portOrder: string[] = [];
+
+  private enterDepth(tok: Token) {
+    this.depth += 1;
+    if (this.depth > this.maxDepth) {
+      throw new VerilogError("Maximum nesting depth exceeded (64)", tok.line, tok.column);
+    }
+  }
+
+  private leaveDepth() {
+    this.depth -= 1;
+  }
 
   constructor(tokens: Token[]) {
     this.tokens = tokens;
@@ -61,7 +74,13 @@ class Parser {
     const existing = this.signals.get(name);
     const msb = range ? range.msb : (existing?.msb ?? 0);
     const lsb = range ? range.lsb : (existing?.lsb ?? 0);
+    if (!Number.isFinite(msb) || !Number.isFinite(lsb)) {
+      throw new VerilogError(`Non-finite bus bounds on '${name}'`, line, 1);
+    }
     const width = Math.abs(msb - lsb) + 1;
+    if (!Number.isFinite(width) || width < 1 || width > 32) {
+      throw new VerilogError(`Signal '${name}' width ${width} out of supported range [1..32]`, line, 1);
+    }
     if (existing) {
       existing.direction = direction !== "internal" ? direction : existing.direction;
       existing.kind = kind === "reg" ? "reg" : existing.kind;
@@ -276,6 +295,15 @@ class Parser {
 
   private parseStmt(): Stmt {
     const tok = this.peek();
+    this.enterDepth(tok);
+    try {
+      return this.parseStmtInner(tok);
+    } finally {
+      this.leaveDepth();
+    }
+  }
+
+  private parseStmtInner(tok: Token): Stmt {
 
     if (this.match("keyword", "begin")) {
       this.next();
@@ -347,7 +375,13 @@ class Parser {
 
   // Precedence-climbing expression parser
   private parseExpr(): Expr {
-    return this.parseTernary();
+    const t = this.peek();
+    this.enterDepth(t);
+    try {
+      return this.parseTernary();
+    } finally {
+      this.leaveDepth();
+    }
   }
 
   private parseTernary(): Expr {

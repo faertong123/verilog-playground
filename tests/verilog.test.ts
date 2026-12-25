@@ -212,3 +212,52 @@ test("all 6 built-in presets compile and simulate without errors or warnings", (
     assert.equal(tr.warnings.length, 0, `${p.id} unexpected warnings: ${tr.warnings}`);
   }
 });
+
+
+test("audit regression: uart_tx emits exact 10-bit 8N1 frame (no double start bit)", () => {
+  const p = VERILOG_PRESETS.find((x) => x.id === "uart_tx")!;
+  const tr = simulateVerilog(p.code, p.stimulus, 14);
+  // Cycle 0 reset (1), Cycle 1 start (0), Cycles 2..9 data 0xA5 LSB-first (1,0,1,0,0,1,0,1), Cycle 10 stop (1)
+  assert.deepEqual(tr.samples.tx.slice(0, 12), [1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1]);
+  assert.equal(tr.samples.busy[10], 0);
+});
+
+test("audit regression: strict radix validation, concat 32-bit safety, multi-always & context width", () => {
+  assert.throws(() => tokenizeVerilog("wire [3:0] x = 4'b109;"), VerilogError);
+
+  const concat32 = simulateVerilog(
+    `module c32(output [31:0] y); assign y = {4'hF, 32'h12345678}; endmodule`,
+    {},
+    1
+  );
+  assert.equal(concat32.samples.y[0], 0x12345678);
+  assert.ok(concat32.warnings.some((w) => w.includes("exceeds 32-bit")));
+
+  const multiBlk = simulateVerilog(
+    `module mb(input clk, output reg [3:0] a, output reg [3:0] b);
+      always @(posedge clk) a <= 4'd3;
+      always @(posedge clk) b <= 4'd9;
+    endmodule`,
+    {},
+    2
+  );
+  assert.deepEqual(multiBlk.samples.a, [3, 3]);
+  assert.deepEqual(multiBlk.samples.b, [9, 9]);
+
+  const ctxW = simulateVerilog(
+    `module cw(input [7:0] a, output [7:0] y); assign y = a + 4'd10; endmodule`,
+    { a: [10] },
+    1
+  );
+  assert.equal(ctxW.samples.y[0], 20);
+});
+
+test("audit regression: nested ternary completes instantly and VCD sanitizes $end", () => {
+  let expr = "4'd1";
+  for (let i = 0; i < 30; i++) expr = `(a ? ${expr} : 4'd2)`;
+  const tr = simulateVerilog(`module t(input a, output [3:0] y); assign y = ${expr}; endmodule`, { a: [1] }, 1);
+  assert.equal(tr.samples.y[0], 1);
+
+  const vcd = exportToVcd({ ...tr, moduleName: "$end\nevil" });
+  assert.ok(!vcd.includes("$scope module $end"));
+});

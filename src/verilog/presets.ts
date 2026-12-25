@@ -109,9 +109,9 @@ endmodule`,
       bit_cnt <= 4'd0;
       frame   <= 10'h3FF;
     end else if (!busy && start) begin
-      frame   <= {1'b1, data_in, 1'b0};
+      frame   <= {1'b1, data_in};
       busy    <= 1'b1;
-      bit_cnt <= 4'd10;
+      bit_cnt <= 4'd9;
       tx      <= 1'b0;
     end else if (busy) begin
       tx      <= frame[0];
