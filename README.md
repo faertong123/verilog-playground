@@ -7,13 +7,13 @@
 **浏览器端轻量级 Verilog HDL 解析、周期精确仿真与波形分析器**  
 纯 TypeScript 手写词法器 / 递归下降解析器 / 事件驱动引擎 · 一键导出 `.vcd` · 零后端依赖
 
-[在线体验 (Live Demo)](https://faertong123.github.io/verilog-playground/) · [English README](README_EN.md) · [仿真引擎](src/verilog/simulator.ts) · [MITNC-1.0 License](LICENSE)
+[在线体验 (Live Demo)](https://faertong123.github.io/verilog-playground/) · [English README](README_EN.md) · [仿真引擎](src/verilog/simulator.ts) · [MIT License](LICENSE)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react&logoColor=111)
 ![Tests](https://img.shields.io/badge/Node_Test-22%2F22_passing-34d399?style=flat-square)
 ![Pages](https://img.shields.io/badge/GitHub_Pages-Live-f97316?style=flat-square&logo=githubpages&logoColor=white)
-![License](https://img.shields.io/badge/License-MITNC--1.0-f97316?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-f97316?style=flat-square)
 
 </div>
 
@@ -36,4 +36,4 @@ npm run build    # TypeScript 检查 + Vite 构建
 
 ## 开源协议
 
-本项目采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）。
+本项目采用 **[MIT License](LICENSE)**。

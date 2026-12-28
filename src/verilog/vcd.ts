@@ -33,7 +33,7 @@ export function exportToVcd(trace: WaveformResult): string {
     `  ${new Date().toISOString()}`,
     "$end",
     "$version",
-    "  verilog-playground (MITNC-1.0)",
+    "  verilog-playground (MIT)",
     "$end",
     "$timescale 1ns $end",
     `$scope module ${safeVcdIdent(trace.moduleName, "top")} $end`,

@@ -292,7 +292,7 @@ export default function App() {
           {" · "}
           <a href="https://faertong123.github.io/chip-layout-studio/" target="_blank" rel="noreferrer">chip-layout-studio</a>
         </span>
-        <span>License: MITNC-1.0</span>
+        <span>License: MIT</span>
       </footer>
     </div>
   );
